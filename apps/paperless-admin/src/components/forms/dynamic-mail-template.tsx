@@ -353,7 +353,7 @@ const TemplateFormFields = ({
                   field.state.meta.isTouched && errors.length > 0
                 return (
                   <div className="space-y-2">
-                    <Label required>Superior</Label>
+                    <Label required>Atasan</Label>
                     <StaffCombobox
                       value={field.state.value}
                       onChange={field.handleChange}

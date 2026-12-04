@@ -28,7 +28,15 @@ export const staticMailTemplateFormSchema = z.object({
   name: z.string().min(1, { message: "Nama template wajib diisi" }).max(255),
   code: z.string().min(1, { message: "Kode wajib diisi" }).max(50),
   request_type: z.enum(
-    ["leave_request", "permit_request", "absence_request", "overtime_request"],
+    [
+      "leave_request",
+      "permit_request",
+      "absence_request",
+      "overtime_request",
+      "asset_request",
+      "job_posting_request",
+      "asset_maintenance_request",
+    ],
     { message: "Tipe permintaan wajib dipilih" }
   ),
   department_id: z
@@ -56,7 +64,11 @@ export const staticMailTemplateFormSchema = z.object({
     .array(recipientItemSchema)
     .min(1, { message: "Minimal harus ada 1 penerima email" }),
   recipients_cc: z.array(recipientItemSchema),
-  superior: superiorItemSchema,
+  superior: z.object({
+    user_id: selectValueSchema,
+    recipient_type: z.literal("superior"),
+    sequence: z.literal(1),
+  }),
 })
 
 export type StaticMailTemplateFormSchema = z.infer<

@@ -13,6 +13,10 @@ export const createMailSearchSchema = z.object({
     "absence_request",
     "overtime_request",
     "job_posting_request",
+    "asset_request",
+    "asset_maintenance_request",
+    "asset_loan_request",
+    "asset_deletion_request",
   ]),
   type: z.enum(["dynamic", "static"]),
 })

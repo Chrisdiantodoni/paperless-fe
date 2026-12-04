@@ -611,7 +611,7 @@ function RouteComponent() {
                     return (
                       <div className="space-y-2">
                         <label className="text-xs font-semibold tracking-wider text-muted-foreground uppercase">
-                          Superior
+                          Atasan
                         </label>
                         <StaffCombobox
                           value={field.state.value}

@@ -160,7 +160,7 @@ export default function StaticMailTemplateDetail({
               {superiorRecipients.length > 0 && (
                 <div>
                   <h4 className="mb-3 text-sm font-semibold tracking-wider text-muted-foreground uppercase">
-                    Superior ({superiorRecipients.length})
+                    Atasan ({superiorRecipients.length})
                   </h4>
                   <div className="flex flex-col gap-3">
                     {superiorRecipients.map((r) => (

@@ -4,8 +4,12 @@ import type { UserResponse } from "@workspace/types/user.type"
 
 class AuthService {
   async me(): Promise<APIResponse<UserResponse>> {
-    const res = await api.get<APIResponse<UserResponse>>("/me") // Sesuaikan dengan endpoint backend Anda (misal /auth/me atau /me)
+    const res = await api.get<APIResponse<UserResponse>>("/me")
     return res.data
+  }
+
+  async logout(): Promise<void> {
+    await api.post("/logout")
   }
 }
 

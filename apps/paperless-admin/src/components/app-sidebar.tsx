@@ -167,7 +167,7 @@ export function AppSidebar({
   user,
   sidebar,
 }: {
-  user?: UserData
+  user: UserData
   sidebar: NavPrimaryprops["items"]
 }) {
   const sidebarItems = sidebar.map((item) => ({

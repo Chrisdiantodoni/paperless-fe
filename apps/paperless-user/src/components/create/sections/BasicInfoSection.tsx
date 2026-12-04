@@ -9,12 +9,14 @@ import { Label } from "@workspace/ui/components/ui/label"
 import { Textarea } from "@workspace/ui/components/ui/textarea"
 import { FieldGroup } from "@workspace/ui/components/ui/field"
 import { DelegationMultiSelect } from "@/components/select/select-delegation-multi"
+import { StaffCombobox } from "@/components/select/select-staff"
 import { useRef } from "react"
 
 export interface BasicInfoSectionProps {
   form: any
   departmentId: string
   showDelegationAndShowNotes?: boolean
+  showSuperior?: boolean
   onFilesChange?: (files: File[]) => void
 }
 
@@ -22,6 +24,7 @@ export function BasicInfoSection({
   form,
   departmentId,
   showDelegationAndShowNotes = true,
+  showSuperior = false,
   onFilesChange,
 }: BasicInfoSectionProps) {
   const filesRef = useRef<File[]>([])
@@ -72,6 +75,33 @@ export function BasicInfoSection({
               )
             }}
           </form.AppField>
+
+          {showSuperior && (
+            <form.Field name="superior_user_id">
+              {(field: any) => {
+                const errors = field.state.meta.errors
+                const showError =
+                  field.state.meta.isTouched && errors.length > 0
+
+                return (
+                  <div className="flex w-full flex-col space-y-1.5">
+                    <Label required>Atasan</Label>
+                    <StaffCombobox
+                      value={field.state.value}
+                      onChange={field.handleChange}
+                      onBlur={field.handleBlur}
+                      invalid={showError}
+                      error={
+                        showError
+                          ? String(errors[0]?.message ?? "")
+                          : undefined
+                      }
+                    />
+                  </div>
+                )
+              }}
+            </form.Field>
+          )}
 
           {showDelegationAndShowNotes && (
             <form.Field name="delegations">

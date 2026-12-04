@@ -1,7 +1,7 @@
 import { verifySSOTicketSchema } from "@/schema/auth.schema"
 import sso from "@/services/API/sso"
 import { createServerFn } from "@tanstack/react-start"
-import { setSessionCookie } from "./session.server"
+import { clearSessionCookieServer, setSessionCookie } from "./session.server"
 import type { APIResponse } from "@workspace/types/api"
 import type { UserData, UserResponse } from "@workspace/types/user.type"
 import auth from "@/services/API/auth"
@@ -41,6 +41,18 @@ export const getCurrentUser = createServerFn({ method: "GET" }).handler(
       return response.data.user
     } catch (error: any) {
       handleApiError(error)
+    }
+  }
+)
+
+export const logout = createServerFn({ method: "POST" }).handler(
+  async (): Promise<void> => {
+    try {
+      await auth.logout()
+    } catch (error) {
+      console.error("Logout API error:", error)
+    } finally {
+      clearSessionCookieServer()
     }
   }
 )

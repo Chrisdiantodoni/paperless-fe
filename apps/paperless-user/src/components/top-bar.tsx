@@ -12,12 +12,8 @@ import {
 import { Button } from "@workspace/ui/components/ui/button"
 import {
   BellIcon,
+  ListIcon,
   SignOutIcon,
-  EnvelopeIcon,
-  PhoneIcon,
-  BriefcaseIcon,
-  BuildingsIcon,
-  IdentificationCardIcon,
   TrashIcon,
 } from "@phosphor-icons/react"
 import {
@@ -25,7 +21,6 @@ import {
   AvatarFallback,
   AvatarImage,
 } from "@workspace/ui/components/ui/avatar"
-import type { UserData } from "@workspace/types/user.type"
 import { DynamicBreadcrumb } from "@/components/dynamic-breadcrumb"
 import type { NavPrimaryprops } from "@workspace/types/utilities"
 import * as PhosphorIcons from "@phosphor-icons/react"
@@ -41,15 +36,13 @@ import {
 } from "@/hooks/queries/use-notifications"
 import { useUser } from "@/hooks/queries/use-user"
 import { Loader2 } from "lucide-react"
-import { ListIcon } from "@phosphor-icons/react"
 import { useConfirm } from "@workspace/ui/components/ui/confirm-dialog"
 
 interface TopBarProps {
-  user?: UserData
   sidebar: NavPrimaryprops["items"]
 }
 
-export function TopBar({ user, sidebar }: TopBarProps) {
+export function TopBar({ sidebar }: TopBarProps) {
   const { pathname } = useLocation()
   const { data } = useUser()
   const notificationsQuery = useNotifications()
@@ -60,9 +53,16 @@ export function TopBar({ user, sidebar }: TopBarProps) {
   const confirm = useConfirm()
   const notifications =
     notificationsQuery.data?.pages.flatMap((page) => page.data) ?? []
-  const unreadCount = Number(data.unread_count ?? 0)
-
-  console.log(user)
+  const unreadCount = Number(data.unread_count)
+  const { details, occupation, work_unit: workUnit } = data.hris_user.staff
+  const displayName = details.fullname || details.name || data.hris_user.username
+  const initials = displayName
+    .split(" ")
+    .map((part) => part[0])
+    .join("")
+    .slice(0, 2)
+    .toUpperCase()
+  const roles = data.roles.map((role) => role.name).join(", ")
 
   const groupedNotifications = notifications.reduce<
     Record<string, typeof notifications>
@@ -95,11 +95,6 @@ export function TopBar({ user, sidebar }: TopBarProps) {
     <header className="flex h-16 shrink-0 items-center gap-2 border-b bg-background transition-[width,height] ease-linear group-has-data-[collapsible=icon]/sidebar-wrapper:h-12">
       <div className="flex w-full items-center justify-between px-4">
         <div className="flex min-w-0 items-center gap-2">
-          {/*<SidebarTrigger className="-ml-1" />
-          <Separator
-            orientation="vertical"
-            className="mt-1 mr-2 data-[orientation=vertical]:h-5"
-          />*/}
           <Link to="/" className="flex shrink-0 items-center gap-2">
             <span className="flex size-7 items-center justify-center rounded-full bg-primary text-xs font-bold text-primary-foreground">
               P
@@ -426,15 +421,15 @@ export function TopBar({ user, sidebar }: TopBarProps) {
               >
                 <Avatar className="h-7 w-7 rounded-full">
                   <AvatarImage
-                    src={user?.hris_user?.staff?.details?.avatar_path}
-                    alt={user?.hris_user.username}
+                    src={details.photo_path ?? undefined}
+                    alt={displayName}
                   />
                   <AvatarFallback className="rounded-full text-xs">
-                    {user?.hris_user.username?.slice(0, 2).toUpperCase()}
+                    {initials}
                   </AvatarFallback>
                 </Avatar>
-                <span className="hidden max-w-[120px] truncate text-sm font-medium sm:inline">
-                  {user?.hris_user.username}
+                <span className="hidden max-w-[160px] truncate text-sm font-medium sm:inline">
+                  {displayName}
                 </span>
               </Button>
             </DropdownMenuTrigger>
@@ -443,94 +438,41 @@ export function TopBar({ user, sidebar }: TopBarProps) {
                 <div className="flex items-center gap-3 px-3 py-3">
                   <Avatar className="h-12 w-12 rounded-full">
                     <AvatarImage
-                      src={user?.hris_user?.staff?.details?.avatar_path}
-                      alt={user?.hris_user.username}
+                      src={details.photo_path ?? undefined}
+                      alt={displayName}
                     />
                     <AvatarFallback className="rounded-full">
-                      {user?.hris_user.username?.slice(0, 2).toUpperCase()}
+                      {initials}
                     </AvatarFallback>
                   </Avatar>
-                  <div className="flex-1 space-y-1">
-                    <p className="text-sm font-semibold">
-                      {user?.hris_user?.staff?.details?.name ??
-                        user?.hris_user.username}
+                  <div className="min-w-0 flex-1">
+                    <p className="truncate text-sm font-semibold">
+                      {displayName}
                     </p>
-                    <p className="text-xs text-muted-foreground">
-                      {user?.roles.map((role) => role.name).join(", ")}
+                    <p className="truncate text-xs text-muted-foreground">
+                      @{data.hris_user.username}
                     </p>
                   </div>
                 </div>
               </DropdownMenuLabel>
               <DropdownMenuSeparator />
               <div className="space-y-2 px-3 py-2 text-xs">
-                {user?.hris_user?.staff?.details?.nik && (
-                  <div className="flex items-start gap-2">
-                    <IdentificationCardIcon
-                      size={14}
-                      className="mt-0.5 shrink-0 text-muted-foreground"
-                    />
-                    <div className="flex-1">
-                      <p className="text-muted-foreground">NIK</p>
-                      <p className="font-medium">
-                        {user.hris_user.staff.details.nik}
-                      </p>
-                    </div>
+                {occupation?.name && (
+                  <div>
+                    <p className="text-muted-foreground">Jabatan</p>
+                    <p className="truncate font-medium">{occupation.name}</p>
                   </div>
                 )}
-                {user?.hris_user?.staff?.details?.email && (
-                  <div className="flex items-start gap-2">
-                    <EnvelopeIcon
-                      size={14}
-                      className="mt-0.5 shrink-0 text-muted-foreground"
-                    />
-                    <div className="flex-1">
-                      <p className="text-muted-foreground">Email</p>
-                      <p className="font-medium break-all">
-                        {user.hris_user.staff.details.email}
-                      </p>
-                    </div>
+                {workUnit?.name && (
+                  <div>
+                    <p className="text-muted-foreground">Unit kerja</p>
+                    <p className="truncate font-medium">{workUnit.name}</p>
                   </div>
                 )}
-                {user?.hris_user?.staff?.details?.phone_number && (
-                  <div className="flex items-start gap-2">
-                    <PhoneIcon
-                      size={14}
-                      className="mt-0.5 shrink-0 text-muted-foreground"
-                    />
-                    <div className="flex-1">
-                      <p className="text-muted-foreground">Phone</p>
-                      <p className="font-medium">
-                        {user.hris_user.staff.details.phone_number}
-                      </p>
-                    </div>
-                  </div>
-                )}
-                {user?.hris_user?.staff?.occupation?.name && (
-                  <div className="flex items-start gap-2">
-                    <BriefcaseIcon
-                      size={14}
-                      className="mt-0.5 shrink-0 text-muted-foreground"
-                    />
-                    <div className="flex-1">
-                      <p className="text-muted-foreground">Jabatan</p>
-                      <p className="font-medium">
-                        {user.hris_user.staff.occupation.name}
-                      </p>
-                    </div>
-                  </div>
-                )}
-                {user?.hris_user?.staff?.work_unit?.name && (
-                  <div className="flex items-start gap-2">
-                    <BuildingsIcon
-                      size={14}
-                      className="mt-0.5 shrink-0 text-muted-foreground"
-                    />
-                    <div className="flex-1">
-                      <p className="text-muted-foreground">Unit Kerja</p>
-                      <p className="font-medium">
-                        {user.hris_user.staff.work_unit.name}
-                      </p>
-                    </div>
+                {roles && (
+                  <div>
+                    <p className="text-muted-foreground">Role</p>
+                    <p className="font-medium break-words">{roles}</p>
                   </div>
                 )}
               </div>

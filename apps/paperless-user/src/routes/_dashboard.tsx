@@ -24,12 +24,12 @@ export const Route = createFileRoute("/_dashboard")({
   component: RouteComponent,
 })
 function RouteComponent() {
-  const { user, sidebar } = Route.useLoaderData()
+  const { sidebar } = Route.useLoaderData()
 
   return (
     <SidebarProvider>
       <div className="flex min-h-screen w-full flex-col bg-background text-[16px] leading-relaxed">
-        <TopBar user={user} sidebar={sidebar} />
+        <TopBar sidebar={sidebar} />
         <main className="flex w-full flex-1 flex-col">
           <Outlet />
         </main>

@@ -59,6 +59,7 @@ function getDefaultFormValues(
     notes: "" as string | null,
     sub_title: "" as string,
     delegations: [] as Array<{ value: string; label?: string }>,
+    superior_user_id: { value: "", label: "" },
     attachments: [] as File[],
 
     leave_data:
@@ -146,6 +147,47 @@ function getDefaultFormValues(
             address: "",
           }
         : undefined,
+    asset_data:
+      search.request_type === "asset_request"
+        ? {
+            static_mail_template_id: templateId,
+            notes: "",
+            details: [{}],
+          }
+        : undefined,
+    asset_maintenance_data:
+      search.request_type === "asset_maintenance_request"
+        ? {
+            static_mail_template_id: templateId,
+            asset_id: "",
+            vendor_id: "",
+            title: "",
+            reason: "",
+            items: [],
+          }
+        : undefined,
+    asset_loan_data:
+      search.request_type === "asset_maintenance_request"
+        ? {
+            static_mail_template_id: templateId,
+            asset_id: "",
+            vendor_id: "",
+            title: "",
+            reason: "",
+            items: [],
+          }
+        : undefined,
+    asset_deletion_data:
+      search.request_type === "asset_maintenance_request"
+        ? {
+            static_mail_template_id: templateId,
+            asset_id: "",
+            vendor_id: "",
+            title: "",
+            reason: "",
+            items: [],
+          }
+        : undefined,
   }
 }
 
@@ -203,6 +245,9 @@ function RouteComponent() {
         }
         if (value.sub_title) {
           formData.append("sub_title", value.sub_title)
+        }
+        if (value.superior_user_id.value) {
+          formData.append("superior_user_id", value.superior_user_id.value)
         }
 
         if (value.delegations && value.delegations.length > 0) {
@@ -398,6 +443,12 @@ function RouteComponent() {
   const showDelegationAndShowNotes =
     search.request_type === "leave_request" ||
     search.request_type === "absence_request"
+  const showSuperior = [
+    "asset_request",
+    "asset_maintenance_request",
+    "asset_loan_request",
+    "asset_deletion_request",
+  ].includes(search.request_type)
 
   return (
     <PageWrapper className="space-y-6">
@@ -441,6 +492,7 @@ function RouteComponent() {
               form={form}
               departmentId={search.department_id}
               showDelegationAndShowNotes={showDelegationAndShowNotes}
+              showSuperior={showSuperior}
               onFilesChange={(files) => {
                 filesRef.current = files
               }}

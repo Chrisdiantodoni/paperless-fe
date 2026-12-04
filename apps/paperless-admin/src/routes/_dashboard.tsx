@@ -23,8 +23,8 @@ export const Route = createFileRoute("/_dashboard")({
         to: "/dashboard",
       })
     }
-    const { queryClient, user } = context
-    queryClient.setQueryData(userQueryOptions().queryKey, user)
+    const { queryClient } = context
+    const user = await queryClient.ensureQueryData(userQueryOptions())
     const sidebar = await queryClient.ensureQueryData(sidebarQueryOptions())
     return { user, sidebar }
   },
@@ -35,7 +35,6 @@ export const Route = createFileRoute("/_dashboard")({
 
 function RouteComponent() {
   const { user, sidebar } = Route.useLoaderData()
-  console.log(user, "user")
   return (
     <SidebarProvider>
       <AppSidebar user={user} sidebar={sidebar} />

@@ -147,11 +147,15 @@ export const createStaticMailTemplate = createServerFn({ method: "POST" })
         recipients: [
           ...recipients,
           ...ccRecipients,
-          {
-            ...data.superior,
-            user_id: data.superior.user_id.value,
-            sequence: 1,
-          },
+          ...(data.superior.user_id.value
+            ? [
+                {
+                  ...data.superior,
+                  user_id: data.superior.user_id.value,
+                  sequence: 1,
+                },
+              ]
+            : []),
         ],
       }
 
@@ -189,11 +193,15 @@ export const updateStaticMailTemplate = createServerFn({ method: "POST" })
         recipients: [
           ...recipients,
           ...ccRecipients,
-          {
-            ...form.superior,
-            user_id: form.superior.user_id.value,
-            sequence: 1,
-          },
+          ...(form.superior.user_id.value
+            ? [
+                {
+                  ...form.superior,
+                  user_id: form.superior.user_id.value,
+                  sequence: 1,
+                },
+              ]
+            : []),
         ],
       }
 

@@ -213,11 +213,18 @@ export const createMailPayloadSchema = z
         "absence_request",
         "overtime_request",
         "job_posting_request",
+        "asset_request",
+        "asset_maintenance_request",
+        "asset_loan_request",
+        "asset_deletion_request",
       ])
       .transform((val) => (val === "dynamic_template" ? "dynamic" : val)),
     notes: optionalString,
     sub_title: z.string("Perihal wajib diisi"),
     delegations: z.array(createMailDelegationSchema).nullish(),
+    superior_user_id: z
+      .object({ value: z.string(), label: z.string() })
+      .optional(),
     leave_data: createMailLeaveDataSchema.optional(),
     permit_data: createMailPermitDataSchema.optional(),
     absence_data: createMailAbsenceDataSchema.optional(),
@@ -226,6 +233,21 @@ export const createMailPayloadSchema = z
     job_posting_data: createJobPostingDataSchema.optional(),
   })
   .superRefine((data, ctx) => {
+    if (
+      [
+        "asset_request",
+        "asset_maintenance_request",
+        "asset_loan_request",
+        "asset_deletion_request",
+      ].includes(data.request_type) &&
+      !data.superior_user_id?.value
+    ) {
+      ctx.addIssue({
+        code: z.ZodIssueCode.custom,
+        message: "Atasan wajib dipilih",
+        path: ["superior_user_id"],
+      })
+    }
     if (
       ["leave_request", "permit_request"].includes(data.request_type) &&
       (!data.delegations || data.delegations.length === 0)
